@@ -1,0 +1,89 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "Android/**"
+      - ".github/workflows/build_android.yaml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "Android/**"
+      - ".github/workflows/build_android.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  build_apk:
+    name: Build and package Android APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./Android/src
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+
+      - name: Build release APK
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon assembleRelease --stacktrace > build-output.log 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            details=$(grep -B 3 -A 35 -E 'Unexpected failure during lint analysis|lintVitalAnalyzeRelease FAILED|OutOfMemoryError|Execution failed for task|^e:|^FAILURE:|^Caused by:|error:' build-output.log | tail -n 45)
+            if [ -z "$details" ]; then details=$(tail -n 45 build-output.log); fi
+            summary=$(printf '%s' "$details" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g' | cut -c1-4000)
+            echo "::error title=Gradle build failed::$summary"
+            printf '%s\n' "$details"
+            tail -n 10 build-output.log
+            exit "$status"
+          fi
+          cat build-output.log
+
+      - name: Package Android Studio project
+        shell: bash
+        run: |
+          zip -r "$RUNNER_TEMP/n3-instant-media-search-android-studio.zip" . \
+            -x './.gradle/*' './*/build/*' './build/*' './app/build/*'
+
+      - name: Upload APK artifact
+        id: upload_apk
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: n3-instant-media-search-apk
+          path: Android/src/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Retry APK artifact upload
+        if: steps.upload_apk.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: n3-instant-media-search-apk
+          path: Android/src/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+      - name: Upload Android Studio project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: n3-instant-media-search-android-studio
+          path: ${{ runner.temp }}/n3-instant-media-search-android-studio.zip
+          if-no-files-found: error
+          retention-days: 14

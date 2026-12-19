@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Use searchPhotos to find photos and videos in the user's local library by meaning (fully on-device Instant Media Search index). Call getPhotoSearchStatus first if unsure whether the photo analysis has run. Use openPhotoSearch to show the results in the app."
+    appfn:displayDescription="@string/appfunctions_display_description" />

@@ -1,0 +1,1212 @@
+/*
+ * Copyright 2025 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.google.ai.edge.gallery.ui.common
+
+// import androidx.compose.ui.tooling.preview.Preview
+// import com.google.ai.edge.gallery.ui.preview.MODEL_TEST1
+// import com.google.ai.edge.gallery.ui.theme.GalleryTheme
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.MultiChoiceSegmentedButtonRow
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.google.ai.edge.gallery.R
+import com.google.ai.edge.gallery.data.BooleanSwitchConfig
+import com.google.ai.edge.gallery.data.BottomSheetSelectorConfig
+import com.google.ai.edge.gallery.data.BottomSheetSelectorItem
+import com.google.ai.edge.gallery.data.Config
+import com.google.ai.edge.gallery.data.ConfigKeys
+import com.google.ai.edge.gallery.data.DropdownConfig
+import com.google.ai.edge.gallery.data.LabelConfig
+import com.google.ai.edge.gallery.data.Model
+import com.google.ai.edge.gallery.data.NumberSliderConfig
+import com.google.ai.edge.gallery.data.SegmentedButtonConfig
+import com.google.ai.edge.gallery.data.TextInputConfig
+import com.google.ai.edge.gallery.data.ValueType
+import com.google.ai.edge.gallery.ui.theme.labelSmallNarrow
+import java.util.Locale
+import kotlin.math.ceil
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Minimum height of a config dialog tab, matching the Material 3 text tab height. */
+private val TAB_MIN_HEIGHT = 48.dp
+
+/** Horizontal padding around a tab label; narrower than the 16dp text tab default. */
+private val TAB_LABEL_HORIZONTAL_PADDING = 4.dp
+
+/** Vertical padding around a tab label, so two-line labels don't touch the indicator. */
+private val TAB_LABEL_VERTICAL_PADDING = 8.dp
+
+/** Floor font size for config dialog tab titles before allowing two-line wrapping. */
+private val TAB_TITLE_MIN_FONT_SIZE = 12.sp
+
+/** Step size when auto-sizing config dialog tab titles down from the text style's font size. */
+private const val TAB_TITLE_FONT_STEP_SP = 0.5f
+
+/** Gap between footer actions, horizontally within a row and vertically between stacked rows. */
+private val FOOTER_ACTION_SPACING = 8.dp
+
+private const val TAG = "AGConfigDialog"
+
+enum class ConfigTab {
+  MODEL_CONFIGS,
+  SYSTEM_PROMPT,
+}
+
+/**
+ * Displays a configuration side sheet allowing users to modify model parameters, the system prompt,
+ * and task audio (ASR and TTS) settings.
+ */
+@Suppress("DEPRECATION", "UNUSED_PARAMETER")
+@Composable
+fun ConfigDialog(
+  title: String = "",
+  configs: List<Config>,
+  initialValues: Map<String, Any>,
+  onDismissed: () -> Unit,
+  onOk: (values: Map<String, Any>, oldSystemPrompt: String, newSystemPrompt: String) -> Unit,
+  okBtnLabel: String = stringResource(R.string.ok),
+  subtitle: String = "",
+  showCancel: Boolean = true,
+  showSystemPromptEditorTab: Boolean = false,
+  defaultSystemPrompt: String = "",
+  curSystemPrompt: String = "",
+  initialTab: ConfigTab = ConfigTab.MODEL_CONFIGS,
+) {
+  val values: SnapshotStateMap<String, Any> = remember {
+    mutableStateMapOf<String, Any>().apply { putAll(initialValues) }
+  }
+  val savedSystemPrompt = remember { curSystemPrompt }
+  var systemPrompt by remember { mutableStateOf(curSystemPrompt) }
+
+  val modelConfigsTabTitle = stringResource(R.string.config_dialog_tab_model_configs)
+  val systemPromptTabTitle = stringResource(R.string.config_dialog_tab_system_prompt)
+  val tabs =
+    remember(
+      showSystemPromptEditorTab,
+      modelConfigsTabTitle,
+      systemPromptTabTitle,
+    ) {
+      buildList {
+        add(ConfigTab.MODEL_CONFIGS to modelConfigsTabTitle)
+        if (showSystemPromptEditorTab) {
+          add(ConfigTab.SYSTEM_PROMPT to systemPromptTabTitle)
+        }
+      }
+    }
+  var selectedTabIndex by
+    remember(tabs, initialTab) {
+      val initialIndex = tabs.indexOfFirst { it.first == initialTab }
+      mutableIntStateOf(if (initialIndex >= 0) initialIndex else 0)
+    }
+  val selectedTab = tabs.getOrElse(selectedTabIndex) { tabs.first() }.first
+
+  SideSheetDialog(onDismissed = onDismissed) { requestDismiss ->
+    Column(
+      modifier = Modifier.fillMaxSize().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      // Header: Title and Close button.
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            stringResource(R.string.config_dialog_configure_settings_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(bottom = 4.dp),
+          )
+          if (subtitle.isNotEmpty()) {
+            Text(
+              subtitle,
+              style = labelSmallNarrow,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+        IconButton(onClick = requestDismiss) {
+          Icon(
+            Icons.Rounded.Close,
+            contentDescription = stringResource(R.string.cancel),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+
+      // Tab bar.
+      if (tabs.size > 1) {
+        ConfigTabRow(
+          tabTitles = tabs.map { it.second },
+          selectedTabIndex = selectedTabIndex,
+          onSelectTab = { selectedTabIndex = it },
+        )
+      }
+
+      // Content tab (scrollable inside weight(1f)).
+      Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        when (selectedTab) {
+          ConfigTab.MODEL_CONFIGS -> {
+            val scrollState = rememberScrollState()
+            val scrollbarColor = MaterialTheme.colorScheme.onSurfaceVariant
+            Column(
+              modifier =
+                Modifier.fillMaxSize()
+                  .verticalScrollbar(scrollState = scrollState, color = scrollbarColor)
+                  .verticalScroll(scrollState),
+              verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+              ConfigEditorsPanel(configs = configs, values = values)
+            }
+          }
+          ConfigTab.SYSTEM_PROMPT ->
+            OutlinedTextField(
+              value = systemPrompt,
+              modifier = Modifier.fillMaxSize(),
+              textStyle = MaterialTheme.typography.bodySmall,
+              onValueChange = { systemPrompt = it },
+              placeholder = {
+                Text(
+                  text = stringResource(R.string.system_prompt_placeholder),
+                  modifier =
+                    Modifier.offset(y = (4).dp), // Adjust to align the cursor with the text.
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                )
+              },
+            )
+        }
+      }
+
+      ConfigDialogFooter(
+        onRestoreDefault = {
+          when (selectedTab) {
+            ConfigTab.MODEL_CONFIGS -> {
+              for (config in configs) {
+                values[config.key.label] = config.defaultValue
+              }
+            }
+            ConfigTab.SYSTEM_PROMPT -> {
+              systemPrompt = defaultSystemPrompt
+            }
+          }
+        },
+        onCancel = requestDismiss,
+        onOk = {
+          Log.d(TAG, "Values from dialog: $values")
+          onOk(values.toMap(), savedSystemPrompt, systemPrompt)
+        },
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        okBtnLabel = okBtnLabel,
+        showCancel = showCancel,
+      )
+    }
+  }
+}
+
+/**
+ * The config dialog's footer: Restore default on the start side, and Cancel and OK on the end side.
+ * Restore default moves onto its own row when the buttons don't all fit on one row, so long
+ * translations and large font scales never squeeze Cancel or OK.
+ */
+@VisibleForTesting
+@Composable
+internal fun ConfigDialogFooter(
+  onRestoreDefault: () -> Unit,
+  onCancel: () -> Unit,
+  onOk: () -> Unit,
+  modifier: Modifier = Modifier,
+  okBtnLabel: String = stringResource(R.string.ok),
+  showCancel: Boolean = true,
+) {
+  FooterActionBar(
+    modifier = modifier,
+    leadingAction = {
+      OutlinedButton(onClick = onRestoreDefault, contentPadding = SMALL_BUTTON_CONTENT_PADDING) {
+        Text(stringResource(R.string.restore_default), textAlign = TextAlign.Center)
+      }
+    },
+    trailingActions = {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        if (showCancel) {
+          // Weighted so OK is measured first and Cancel takes the remaining width.
+          TextButton(onClick = onCancel, modifier = Modifier.weight(1f, fill = false)) {
+            Text(stringResource(R.string.cancel), textAlign = TextAlign.Center)
+          }
+          Spacer(modifier = Modifier.width(FOOTER_ACTION_SPACING))
+        }
+        Button(onClick = onOk) { Text(okBtnLabel) }
+      }
+    },
+  )
+}
+
+/**
+ * Lays out a dialog footer with [leadingAction] on the start side and [trailingActions] on the end
+ * side of one row. When both don't fit on one row at their single-line width (long translations or
+ * large font scales), [leadingAction] moves onto its own start-aligned row above end-aligned
+ * [trailingActions].
+ *
+ * [trailingActions] is always measured first with the full width, so the primary actions are never
+ * squeezed by [leadingAction]. Each slot must emit exactly one layout node.
+ */
+@Composable
+private fun FooterActionBar(
+  leadingAction: @Composable () -> Unit,
+  trailingActions: @Composable () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Layout(contents = listOf(leadingAction, trailingActions), modifier = modifier) {
+    (leadingMeasurables, trailingMeasurables),
+    constraints ->
+    val leadingMeasurable = leadingMeasurables.single()
+    val spacingPx = FOOTER_ACTION_SPACING.roundToPx()
+    val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+    val trailing = trailingMeasurables.single().measure(looseConstraints)
+    val leadingWidth = leadingMeasurable.maxIntrinsicWidth(constraints.maxHeight)
+    val rowWidth = leadingWidth + spacingPx + trailing.width
+    val leading = leadingMeasurable.measure(looseConstraints)
+
+    if (!constraints.hasBoundedWidth || rowWidth <= constraints.maxWidth) {
+      val width = if (constraints.hasBoundedWidth) constraints.maxWidth else rowWidth
+      val height = constraints.constrainHeight(maxOf(leading.height, trailing.height))
+      layout(width, height) {
+        leading.placeRelative(x = 0, y = (height - leading.height) / 2)
+        trailing.placeRelative(x = width - trailing.width, y = (height - trailing.height) / 2)
+      }
+    } else {
+      val height = constraints.constrainHeight(leading.height + spacingPx + trailing.height)
+      layout(constraints.maxWidth, height) {
+        leading.placeRelative(x = 0, y = 0)
+        trailing.placeRelative(
+          x = constraints.maxWidth - trailing.width,
+          y = leading.height + spacingPx,
+        )
+      }
+    }
+  }
+}
+
+/** Composable function to display a list of config editor rows. */
+@Composable
+fun ConfigEditorsPanel(configs: List<Config>, values: SnapshotStateMap<String, Any>) {
+  for (config in configs) {
+    when (config) {
+      // Label.
+      is LabelConfig -> {
+        LabelRow(config = config, values = values)
+      }
+
+      // Single-line text input.
+      is TextInputConfig -> {
+        TextInputRow(config = config, values = values)
+      }
+
+      // Number slider.
+      is NumberSliderConfig -> {
+        NumberSliderRow(config = config, values = values)
+      }
+
+      // Boolean switch.
+      is BooleanSwitchConfig -> {
+        BooleanSwitchRow(config = config, values = values)
+      }
+
+      // Segmented button.
+      is SegmentedButtonConfig -> {
+        SegmentedButtonRow(config = config, values = values)
+      }
+
+      // Bottom sheet selector.
+      is BottomSheetSelectorConfig -> {
+        BottomSheetSelectorRow(config = config, values = values)
+      }
+
+      // Dropdown selector.
+      is DropdownConfig -> {
+        DropdownRow(config = config, values = values)
+      }
+
+      else -> {}
+    }
+  }
+}
+
+@Composable
+fun LabelRow(config: LabelConfig, values: SnapshotStateMap<String, Any>) {
+  Column(modifier = Modifier.fillMaxWidth()) {
+    // Field label.
+    Text(stringResource(config.key.labelRes), style = MaterialTheme.typography.titleSmall)
+    // Content label.
+    val label =
+      try {
+        values[config.key.label] as String
+      } catch (e: Exception) {
+        ""
+      }
+    Text(label, style = MaterialTheme.typography.bodyMedium)
+  }
+}
+
+private class TextFieldSyncState(var lastSyncedText: String)
+
+private val SingleLineNewlineStripper = InputTransformation {
+  if (asCharSequence().none { it == '\n' || it == '\r' }) return@InputTransformation
+  var selStart = selection.start
+  var selEnd = selection.end
+  for (index in length - 1 downTo 0) {
+    val ch = charAt(index)
+    if (ch == '\n' || ch == '\r') {
+      replace(index, index + 1, "")
+      if (index < selStart) selStart--
+      if (index < selEnd) selEnd--
+    }
+  }
+  selection = TextRange(selStart.coerceIn(0, length), selEnd.coerceIn(0, length))
+}
+
+/**
+ * Single-line text editor row backed by [TextInputConfig], updating [values] keyed by
+ * `config.key.label` as the user types while stripping embedded newlines.
+ */
+@Composable
+fun TextInputRow(config: TextInputConfig, values: SnapshotStateMap<String, Any>) {
+  val focusManager = LocalFocusManager.current
+  var isFocused by remember { mutableStateOf(false) }
+  val key = config.key.label
+  val currentValue =
+    ((values[key] as? String) ?: config.defaultValue).filterNot { it == '\n' || it == '\r' }
+  val textFieldState = remember(key, values) { TextFieldState(initialText = currentValue) }
+  val syncState = remember(key, values) { TextFieldSyncState(lastSyncedText = currentValue) }
+
+  LaunchedEffect(textFieldState, values, key, currentValue) {
+    if (currentValue != syncState.lastSyncedText) {
+      syncState.lastSyncedText = currentValue
+      if (textFieldState.text.toString() != currentValue) {
+        textFieldState.setTextAndPlaceCursorAtEnd(currentValue)
+      }
+    }
+  }
+
+  LaunchedEffect(textFieldState, values, key) {
+    snapshotFlow { textFieldState.text.toString() }
+      .collect { text ->
+        syncState.lastSyncedText = text
+        if (values[key] != text) {
+          values[key] = text
+        }
+      }
+  }
+
+  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text(stringResource(config.key.labelRes), style = MaterialTheme.typography.titleSmall)
+    BasicTextField(
+      state = textFieldState,
+      inputTransformation = SingleLineNewlineStripper,
+      lineLimits = TextFieldLineLimits.SingleLine,
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      onKeyboardAction = { focusManager.clearFocus() },
+      textStyle =
+        MaterialTheme.typography.bodyMedium.copy(
+          color = MaterialTheme.colorScheme.onSurface,
+          lineHeight = TextUnit.Unspecified,
+        ),
+      cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+      modifier = Modifier.fillMaxWidth().onFocusChanged { isFocused = it.isFocused },
+      decorator = { innerTextField ->
+        Box(
+          modifier =
+            Modifier.fillMaxWidth()
+              .border(
+                width = if (isFocused) 2.dp else 1.dp,
+                color =
+                  if (isFocused) MaterialTheme.colorScheme.primary
+                  else MaterialTheme.colorScheme.outline,
+                shape = RoundedCornerShape(4.dp),
+              )
+              .padding(horizontal = 10.dp, vertical = 8.dp)
+        ) {
+          innerTextField()
+        }
+      },
+    )
+  }
+}
+
+internal fun getTextFieldDisplayValue(valueType: ValueType, value: Float): String {
+  return try {
+    when (valueType) {
+      ValueType.FLOAT -> {
+        "%.2f".format(value)
+      }
+
+      ValueType.INT -> {
+        "${value.toInt()}"
+      }
+
+      else -> {
+        ""
+      }
+    }
+  } catch (e: Exception) {
+    ""
+  }
+}
+
+/**
+ * Composable function to display a number slider with an associated text input field.
+ *
+ * This function renders a row containing a slider and a text field, both used to modify a numeric
+ * value. The slider allows users to visually adjust the value within a specified range, while the
+ * text field provides precise numeric input.
+ */
+@Suppress("DEPRECATION")
+@Composable
+fun NumberSliderRow(config: NumberSliderConfig, values: SnapshotStateMap<String, Any>) {
+  val focusManager = LocalFocusManager.current
+
+  Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+    // Field label.
+    val minStr = getTextFieldDisplayValue(config.valueType, config.sliderMin)
+    val maxStr = getTextFieldDisplayValue(config.valueType, config.sliderMax)
+    Text(
+      "${stringResource(config.key.labelRes)} ($minStr-$maxStr)",
+      style = MaterialTheme.typography.titleSmall,
+    )
+
+    // Controls row.
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      var isFocused by remember { mutableStateOf(false) }
+      val focusRequester = remember { FocusRequester() }
+
+      // The displaying value for the Text field. It allows hold invalid values that is not a proper
+      // value or out of the slider range, temporary while user is still editing the text.
+      var textFieldDisplayValue by remember {
+        mutableStateOf(
+          getTextFieldDisplayValue(config.valueType, values[config.key.label] as Float)
+        )
+      }
+
+      // Number slider.
+      val sliderValue =
+        try {
+          values[config.key.label] as Float
+        } catch (e: Exception) {
+          0f
+        }
+
+      Slider(
+        modifier = Modifier.height(24.dp).weight(1f).padding(end = 8.dp),
+        value = sliderValue,
+        valueRange = config.sliderMin..config.sliderMax,
+        onValueChange = {
+          values[config.key.label] = it
+          textFieldDisplayValue = getTextFieldDisplayValue(config.valueType, it)
+        },
+      )
+
+      Spacer(modifier = Modifier.width(8.dp))
+
+      // A smaller text field.
+      BasicTextField(
+        value = textFieldDisplayValue,
+        modifier =
+          Modifier.width(80.dp).focusRequester(focusRequester).onFocusChanged {
+            isFocused = it.isFocused
+
+            // When leaving focus, display the internal value so that any invalid value is cleared.
+            if (!isFocused) {
+              textFieldDisplayValue =
+                getTextFieldDisplayValue(config.valueType, values[config.key.label] as Float)
+            }
+          },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        singleLine = true,
+        onValueChange = {
+          // Always update the display value to reflect the update on the UI.
+          textFieldDisplayValue = it
+
+          // Only if the new value could be converted to a float, then update the internal value,
+          // bounded by the slider range. It prevents invalid values like NaN from crashing the app.
+          it.toFloatOrNull()?.let { floatValue ->
+            values[config.key.label] = minOf(maxOf(floatValue, config.sliderMin), config.sliderMax)
+          }
+        },
+        textStyle =
+          MaterialTheme.typography.bodyMedium.copy(
+            color = MaterialTheme.colorScheme.onSurface,
+            lineHeight = TextUnit.Unspecified,
+          ),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+      ) { innerTextField ->
+        Box(
+          modifier =
+            Modifier.border(
+              width = if (isFocused) 2.dp else 1.dp,
+              color =
+                if (isFocused) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline,
+              shape = RoundedCornerShape(4.dp),
+            )
+        ) {
+          Box(modifier = Modifier.padding(8.dp)) { innerTextField() }
+        }
+      }
+    }
+
+    if (config.key == ConfigKeys.MAX_TOKENS) {
+      val sliderValue =
+        try {
+          values[config.key.label] as Float
+        } catch (e: Exception) {
+          0f
+        }
+      if (sliderValue >= 10000f) {
+        Text(
+          text = stringResource(R.string.max_tokens_warning_message),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.error,
+          modifier = Modifier.padding(top = 8.dp),
+        )
+      }
+    }
+  }
+}
+
+/**
+ * Composable function to display a row with a boolean switch.
+ *
+ * This function renders a row containing a label and a switch, allowing users to toggle a boolean
+ * value.
+ */
+@Composable
+fun BooleanSwitchRow(config: BooleanSwitchConfig, values: SnapshotStateMap<String, Any>) {
+  val switchValue =
+    try {
+      values[config.key.label] as Boolean
+    } catch (e: Exception) {
+      false
+    }
+  Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+    Text(stringResource(config.key.labelRes), style = MaterialTheme.typography.titleSmall)
+    val descriptionRes = config.descriptionRes
+    when {
+      descriptionRes != null -> {
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+          stringResource(descriptionRes),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      config.description.isNotEmpty() -> {
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+          config.description,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+    Switch(checked = switchValue, onCheckedChange = { values[config.key.label] = it })
+  }
+}
+
+/**
+ * Composable function to display a row with a segmented button.
+ *
+ * This function renders a row containing a label and a segmented button, allowing users to select
+ * one or more options from a list.
+ */
+@Composable
+fun SegmentedButtonRow(config: SegmentedButtonConfig, values: SnapshotStateMap<String, Any>) {
+  val selectedOptions: List<String> = remember { (values[config.key.label] as String).split(",") }
+  var selectionStates: List<Boolean> by remember {
+    mutableStateOf(List(config.options.size) { index -> config.options[index] in selectedOptions })
+  }
+
+  Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+    Text(stringResource(config.key.labelRes), style = MaterialTheme.typography.titleSmall)
+    MultiChoiceSegmentedButtonRow {
+      config.options.forEachIndexed { index, label ->
+        SegmentedButton(
+          shape = SegmentedButtonDefaults.itemShape(index = index, count = config.options.size),
+          onCheckedChange = {
+            var newSelectionStates = selectionStates.toMutableList()
+            val selectedCount = newSelectionStates.count { it }
+
+            // Single select.
+            if (!config.allowMultiple) {
+              if (!newSelectionStates[index]) {
+                newSelectionStates = MutableList(config.options.size) { it == index }
+              }
+            }
+            // Multiple select.
+            else {
+              if (!(selectedCount == 1 && newSelectionStates[index])) {
+                newSelectionStates[index] = !newSelectionStates[index]
+              }
+            }
+            selectionStates = newSelectionStates
+
+            values[config.key.label] =
+              config.options
+                .filterIndexed { index, option -> selectionStates[index] }
+                .joinToString(",")
+          },
+          checked = selectionStates[index],
+          label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false) },
+        )
+      }
+    }
+  }
+}
+
+/**
+ * Composable function to display a row with a bottom sheet selector.
+ *
+ * This function renders a row containing a label and a button, allowing users to select an option
+ * from a bottom sheet.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Suppress("DEPRECATION")
+@Composable
+fun BottomSheetSelectorRow(
+  config: BottomSheetSelectorConfig,
+  values: SnapshotStateMap<String, Any>,
+  showLabel: Boolean = true,
+  onSelected: (BottomSheetSelectorItem) -> Unit = {},
+) {
+  var selectedOption by remember {
+    mutableStateOf(
+      if (config.options.isEmpty()) {
+        null
+      } else {
+        val currentValue = values[config.key.label]?.toString() ?: config.defaultValue
+        config.options.find { it.label == currentValue }
+      }
+    )
+  }
+  var showBottomSheet by remember { mutableStateOf(false) }
+  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val scope = rememberCoroutineScope()
+
+  Column(
+    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    if (showLabel) {
+      Text(stringResource(config.key.labelRes), style = MaterialTheme.typography.titleSmall)
+    }
+    Row(
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+      modifier =
+        Modifier.height(40.dp)
+          .clip(CircleShape)
+          .clickable { showBottomSheet = true }
+          .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+          .padding(start = 12.dp, end = 8.dp),
+    ) {
+      Text(
+        selectedOption?.label ?: "-",
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.weight(1f),
+        maxLines = 1,
+        overflow = TextOverflow.MiddleEllipsis,
+      )
+      Icon(
+        Icons.Rounded.ArrowDropDown,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+
+  if (showBottomSheet) {
+    ModalBottomSheet(
+      onDismissRequest = { showBottomSheet = false },
+      sheetState = sheetState,
+      containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+      Column(modifier = Modifier.fillMaxWidth()) {
+        val titleResId = config.bottomSheetTitleResId
+        if (titleResId != null) {
+          Text(
+            stringResource(titleResId),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(16.dp),
+          )
+        }
+        LazyColumn {
+          items(config.options) { option ->
+            Row(
+              modifier =
+                Modifier.clickable {
+                    selectedOption = option
+                    values[config.key.label] = option.label
+                    onSelected(option)
+                    scope.launch {
+                      delay(200)
+                      sheetState.hide()
+                      showBottomSheet = false
+                    }
+                  }
+                  .padding(horizontal = 16.dp, vertical = 12.dp)
+                  .fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+              Icon(
+                Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.alpha(if (option == selectedOption) 1f else 0f),
+              )
+              Text(
+                option.label,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Launches Speech Services by Google's (`com.google.android.tts`) Text-to-Speech voice data
+ * installer activity safely.
+ *
+ * Scoped explicitly to the voice recognition package so Android never launches a third-party
+ * or OEM TTS installer, and guarded with `resolveActivity` + `runCatching` so devices without
+ * Speech Services by Google never crash.
+ */
+
+@Composable
+fun DropdownRow(config: DropdownConfig, values: SnapshotStateMap<String, Any>) {
+  var expanded by remember { mutableStateOf(false) }
+  val selectedOption = values[config.key.label]?.toString() ?: config.defaultValue
+
+  Column(
+    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Text(stringResource(config.key.labelRes), style = MaterialTheme.typography.titleSmall)
+    Box(modifier = Modifier.fillMaxWidth()) {
+      Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+          Modifier.fillMaxWidth()
+            .height(40.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.DropdownList) { expanded = true }
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            .padding(start = 12.dp, end = 8.dp),
+      ) {
+        Text(
+          selectedOption.ifEmpty { "-" },
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurface,
+          modifier = Modifier.weight(1f),
+          maxLines = 1,
+          overflow = TextOverflow.MiddleEllipsis,
+        )
+        Icon(
+          Icons.Rounded.ArrowDropDown,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+      DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        for (option in config.options) {
+          DropdownMenuItem(
+            text = { Text(option, style = MaterialTheme.typography.labelLarge) },
+            onClick = {
+              values[config.key.label] = option
+              expanded = false
+            },
+          )
+        }
+      }
+    }
+  }
+}
+
+private fun Modifier.verticalScrollbar(
+  scrollState: ScrollState,
+  color: Color,
+  width: Dp = 4.dp,
+  endOffset: Dp = 8.dp,
+  minThumbHeight: Dp = 24.dp,
+): Modifier = drawWithContent {
+  drawContent()
+  val maxScroll = scrollState.maxValue
+  if (maxScroll <= 0 || maxScroll == Int.MAX_VALUE) return@drawWithContent
+  val viewportHeight = size.height
+  val totalContentHeight = viewportHeight + maxScroll
+  if (totalContentHeight <= 0f) return@drawWithContent
+  val barWidthPx = width.toPx()
+  val barX = size.width + endOffset.toPx()
+  val cornerRadius = CornerRadius(barWidthPx / 2f, barWidthPx / 2f)
+  val thumbHeight =
+    (viewportHeight * (viewportHeight / totalContentHeight))
+      .coerceAtLeast(minThumbHeight.toPx())
+      .coerceAtMost(viewportHeight)
+  val scrollableRange = (viewportHeight - thumbHeight).coerceAtLeast(0f)
+  val scrollFraction = (scrollState.value.toFloat() / maxScroll).coerceIn(0f, 1f)
+  val thumbTop = scrollFraction * scrollableRange
+
+  drawRoundRect(
+    color = color.copy(alpha = 0.15f),
+    topLeft = Offset(barX, 0f),
+    size = Size(barWidthPx, viewportHeight),
+    cornerRadius = cornerRadius,
+  )
+  drawRoundRect(
+    color = color.copy(alpha = 0.5f),
+    topLeft = Offset(barX, thumbTop),
+    size = Size(barWidthPx, thumbHeight),
+    cornerRadius = cornerRadius,
+  )
+}
+
+/**
+ * Config side-sheet tab bar whose labels share one auto-sized font size and stay on one line.
+ *
+ * Each tab is as wide as its label, plus an equal share of the leftover width, so a short label
+ * like "Audio" leaves room for longer ones. Steps down from `titleSmall` (`14.sp`) to a `12.sp`
+ * floor, picking the largest size at which every label fits on 1 line this way. Only when no size
+ * down to the floor fits, such as with very large accessibility text, do the tabs split the width
+ * equally and wrap their labels onto 2 lines at the largest size that fits that way. Labels with an
+ * explicit line break, such as "Model\nconfigs", always render on 2 centered lines.
+ */
+@Composable
+internal fun ConfigTabRow(
+  tabTitles: List<String>,
+  selectedTabIndex: Int,
+  onSelectTab: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val textMeasurer = rememberTextMeasurer()
+  val density = LocalDensity.current
+  val baseStyle =
+    MaterialTheme.typography.titleSmall.copy(lineBreak = LineBreak.Heading, hyphens = Hyphens.Auto)
+
+  BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    val rowWidthPx = constraints.maxWidth
+    val tabCount = tabTitles.size.coerceAtLeast(1)
+    val horizontalPaddingPx = with(density) { (TAB_LABEL_HORIZONTAL_PADDING * 2).roundToPx() }
+    val equalTabAvailableWidthPx = ((rowWidthPx / tabCount) - horizontalPaddingPx).coerceAtLeast(1)
+
+    val layout =
+      remember(tabTitles, rowWidthPx, baseStyle, density) {
+        val startSp = baseStyle.fontSize.value
+        val floorSp = TAB_TITLE_MIN_FONT_SIZE.value
+        var candidateSp = startSp
+        while (candidateSp >= floorSp - 0.001f) {
+          // Width of each label on one line at this size.
+          val labelWidthsPx = tabTitles.map { title ->
+            ceil(
+                textMeasurer
+                  .measure(text = title, style = baseStyle.copy(fontSize = candidateSp.sp))
+                  .multiParagraph
+                  .intrinsics
+                  .maxIntrinsicWidth
+              )
+              .toInt()
+          }
+          val leftoverPx = rowWidthPx - labelWidthsPx.sumOf { it + horizontalPaddingPx }
+          if (leftoverPx >= 0) {
+            return@remember ConfigTabRowLayout.SingleLine(
+              fontSize = candidateSp.sp,
+              tabWidthsPx = labelWidthsPx.map { it + horizontalPaddingPx + leftoverPx / tabCount },
+              labelWidthsPx = labelWidthsPx,
+            )
+          }
+          candidateSp -= TAB_TITLE_FONT_STEP_SP
+        }
+        // Even the floor size doesn't fit on one line: equal tabs, labels on up to 2 lines.
+        candidateSp = startSp
+        while (candidateSp >= floorSp - 0.001f) {
+          val fitsAll = tabTitles.all { title ->
+            val result =
+              textMeasurer.measure(
+                text = title,
+                style = baseStyle.copy(fontSize = candidateSp.sp),
+                constraints = Constraints(maxWidth = equalTabAvailableWidthPx),
+              )
+            result.lineCount <= 2 && !result.hasVisualOverflow
+          }
+          if (fitsAll) {
+            return@remember ConfigTabRowLayout.Wrapped(fontSize = candidateSp.sp)
+          }
+          candidateSp -= TAB_TITLE_FONT_STEP_SP
+        }
+        ConfigTabRowLayout.Wrapped(fontSize = TAB_TITLE_MIN_FONT_SIZE)
+      }
+
+    when (layout) {
+      is ConfigTabRowLayout.SingleLine ->
+        ContentWidthTabRow(
+          tabTitles = tabTitles,
+          selectedTabIndex = selectedTabIndex,
+          onSelectTab = onSelectTab,
+          layout = layout,
+        )
+      is ConfigTabRowLayout.Wrapped ->
+        PrimaryTabRow(selectedTabIndex = selectedTabIndex, containerColor = Color.Transparent) {
+          tabTitles.forEachIndexed { index, tabTitle ->
+            ConfigTab(
+              title = tabTitle,
+              selected = selectedTabIndex == index,
+              onClick = { onSelectTab(index) },
+              fontSize = layout.fontSize,
+              maxLines = 2,
+            )
+          }
+        }
+    }
+  }
+}
+
+/** How [ConfigTabRow] lays out its tabs. */
+private sealed interface ConfigTabRowLayout {
+  /**
+   * Every label fits on one line at [fontSize] when each tab is [tabWidthsPx] wide; its label is
+   * [labelWidthsPx] wide.
+   */
+  data class SingleLine(
+    val fontSize: TextUnit,
+    val tabWidthsPx: List<Int>,
+    val labelWidthsPx: List<Int>,
+  ) : ConfigTabRowLayout
+
+  /** Equal-width tabs whose labels wrap onto up to 2 lines at [fontSize]. */
+  data class Wrapped(val fontSize: TextUnit) : ConfigTabRowLayout
+}
+
+/**
+ * Tab row styled like [PrimaryTabRow] whose tabs have the widths in [layout] instead of equal
+ * widths. The indicator spans the selected tab's label and slides between tabs.
+ */
+@Composable
+private fun ContentWidthTabRow(
+  tabTitles: List<String>,
+  selectedTabIndex: Int,
+  onSelectTab: (Int) -> Unit,
+  layout: ConfigTabRowLayout.SingleLine,
+) {
+  val density = LocalDensity.current
+  val selectedIndex = selectedTabIndex.coerceIn(0, (tabTitles.size - 1).coerceAtLeast(0))
+  val tabLeftPx = layout.tabWidthsPx.take(selectedIndex).sum()
+  val tabWidthPx = layout.tabWidthsPx.getOrElse(selectedIndex) { 0 }
+  val labelWidthPx = layout.labelWidthsPx.getOrElse(selectedIndex) { 0 }
+  val indicatorWidth by
+    animateDpAsState(
+      targetValue = with(density) { labelWidthPx.toDp() },
+      label = "ConfigTabIndicatorWidth",
+    )
+  val indicatorLeft by
+    animateDpAsState(
+      targetValue = with(density) { (tabLeftPx + (tabWidthPx - labelWidthPx) / 2).toDp() },
+      label = "ConfigTabIndicatorLeft",
+    )
+  Column(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+      Row(modifier = Modifier.fillMaxWidth().selectableGroup()) {
+        tabTitles.forEachIndexed { index, tabTitle ->
+          Box(modifier = Modifier.width(with(density) { layout.tabWidthsPx[index].toDp() })) {
+            ConfigTab(
+              title = tabTitle,
+              selected = selectedTabIndex == index,
+              onClick = { onSelectTab(index) },
+              fontSize = layout.fontSize,
+              // Titles with an explicit line break (e.g. "Model\nconfigs") render on 2 lines.
+              maxLines = 2,
+            )
+          }
+        }
+      }
+      TabRowDefaults.PrimaryIndicator(
+        width = indicatorWidth,
+        modifier =
+          Modifier.align(Alignment.BottomStart).offset {
+            IntOffset(x = indicatorLeft.roundToPx(), y = 0)
+          },
+      )
+    }
+    HorizontalDivider()
+  }
+}
+
+/**
+ * Config dialog tab rendered at the shared [fontSize] and [maxLines] computed by [ConfigTabRow].
+ */
+@Composable
+internal fun ConfigTab(
+  title: String,
+  selected: Boolean,
+  onClick: () -> Unit,
+  fontSize: TextUnit = MaterialTheme.typography.titleSmall.fontSize,
+  maxLines: Int = 2,
+) {
+  Tab(
+    selected = selected,
+    onClick = onClick,
+    modifier = Modifier.heightIn(min = TAB_MIN_HEIGHT),
+    selectedContentColor = MaterialTheme.colorScheme.primary,
+    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+  ) {
+    Text(
+      text = title,
+      style =
+        MaterialTheme.typography.titleSmall.copy(
+          fontSize = fontSize,
+          lineBreak = LineBreak.Heading,
+          hyphens = Hyphens.Auto,
+        ),
+      textAlign = TextAlign.Center,
+      maxLines = maxLines,
+      overflow = TextOverflow.Ellipsis,
+      modifier =
+        Modifier.padding(
+          horizontal = TAB_LABEL_HORIZONTAL_PADDING,
+          vertical = TAB_LABEL_VERTICAL_PADDING,
+        ),
+    )
+  }
+}

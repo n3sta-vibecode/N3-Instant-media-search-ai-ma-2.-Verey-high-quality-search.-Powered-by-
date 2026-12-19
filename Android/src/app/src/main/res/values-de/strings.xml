@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- N3: German translation for the Instant Media Search (Smart Album) flow and its
+     model-download screen. The rest of the app stays English. -->
+<resources>
+  <string name="task_label_smart_album">Sofort-Mediensuche</string>
+  <string name="task_desc_smart_album">Fotos und Videos lokal mit EmbeddingGemma 2 organisieren und durchsuchen</string>
+  <string name="task_short_desc_smart_album">Fotos lokal organisieren und suchen</string>
+  <string name="example_code">Beispielcode</string>
+  <plurals name="task_card_models_count">
+    <item quantity="one">1 Modell</item>
+    <item quantity="other">%1$d Modelle</item>
+  </plurals>
+  <string name="best_overall">Beste Wahl</string>
+  <string name="download">Herunterladen</string>
+  <plurals name="model_list_number_of_models_available">
+    <item quantity="one">%d Modell verfügbar</item>
+    <item quantity="other">%d Modelle verfügbar</item>
+  </plurals>
+  <string name="model_list_recommended_models_title">Empfohlene Modelle</string>
+  <string name="optional_components">Optionale Komponenten</string>
+  <string name="download_sample_images_optional">Beispielbilder herunterladen (optional)</string>
+  <string name="download_optional_component_format">%1$s herunterladen (optional)</string>
+
+  <string name="smartalbum_welcome_title">Sofort-Mediensuche</string>
+  <string name="smartalbum_welcome_description">Durchsuche deine Fotos auf dem Gerät in natürlicher Sprache mit EmbeddingGemma 2! Starte mit Beispielbildern oder gib Zugriff auf deine eigenen Fotos.</string>
+  <string name="smartalbum_welcome_description_format">Durchsuche deine Fotos auf dem Gerät in natürlicher Sprache mit %1$s! Starte mit Beispielbildern oder gib Zugriff auf deine eigenen Fotos.</string>
+  <string name="smartalbum_model_initializing">Modell startet…</string>
+  <string name="smartalbum_please_wait">Bitte einen Moment warten</string>
+  <string name="smartalbum_notification_channel_name">Foto-Analyse</string>
+  <string name="smartalbum_notification_channel_desc">Fortschrittsbenachrichtigung für die Foto-Analyse</string>
+  <string name="smartalbum_preparing_photo_index">Foto-Index wird vorbereitet…</string>
+  <string name="smartalbum_indexing_photos_progress">Fotos analysieren: %1$d / %2$d (%3$d%%)</string>
+  <plurals name="smartalbum_adding_photos_format">
+    <item quantity="one">%1$d Foto wird analysiert…</item>
+    <item quantity="other">%1$d Fotos werden analysiert…</item>
+  </plurals>
+  <string name="smartalbum_photos_granted_access_subtitle">Fotos, für die du Zugriff gegeben hast</string>
+  <plurals name="smartalbum_photos_format">
+    <item quantity="one">%1$d Foto</item>
+    <item quantity="other">%1$d Fotos</item>
+  </plurals>
+  <plurals name="smartalbum_videos_format">
+    <item quantity="one">%1$d Video</item>
+    <item quantity="other">%1$d Videos</item>
+  </plurals>
+  <plurals name="smartalbum_media_items_format">
+    <item quantity="one">%1$d Element</item>
+    <item quantity="other">%1$d Elemente</item>
+  </plurals>
+  <string name="smartalbum_search_placeholder_term">Begriff suchen…</string>
+  <string name="smartalbum_suggestion_grocery_receipt">Kassenbon vom Einkaufen</string>
+  <string name="smartalbum_suggestion_hiking_selfie">Selfie mit Freunden beim Wandern</string>
+  <string name="smartalbum_suggestion_dog_backyard">Hund im Garten</string>
+  <string name="smartalbum_suggestion_cloudy_beach">Spaziergang am bewölkten Strand</string>
+  <string name="smartalbum_match_format">%1$d%% Treffer</string>
+  <string name="smartalbum_embedding_info">Embedding-Info</string>
+  <string name="smartalbum_find_similar_images">Ähnliche Bilder finden</string>
+  <string name="smartalbum_analyzing">Analysiert…</string>
+  <string name="smartalbum_analyzed">Analysiert</string>
+  <string name="smartalbum_analyzing_in_progress">Analyse läuft</string>
+  <string name="smartalbum_initializing_model">Modell startet…</string>
+  <string name="smartalbum_initializing_model_description">Embedding-Modell wird vorbereitet…</string>
+  <string name="smartalbum_analysis_stopped">Analyse gestoppt</string>
+  <string name="smartalbum_stop_analyzing">Analyse stoppen</string>
+  <string name="smartalbum_resume_analyzing">Analyse fortsetzen</string>
+  <string name="smartalbum_analyzing_progress_format">%1$s von %2$s analysiert (%3$d%%)</string>
+  <string name="smartalbum_analyzing_photos">Fotos werden analysiert…</string>
+  <string name="smartalbum_collection_progress_done_format">%1$s (%2$d%%) fertig</string>
+  <string name="smartalbum_collection_progress_active_format">%1$s (%2$d%% fertig)</string>
+  <string name="smartalbum_collection_progress_queued_format">%1$s (wartet, %2$d%% fertig)</string>
+  <string name="smartalbum_collection_progress_paused_format">%1$s (pausiert, %2$d%% fertig)</string>
+  <string name="smartalbum_pause">Pause</string>
+  <string name="smartalbum_resume">Fortsetzen</string>
+  <string name="smartalbum_start_now">Jetzt starten</string>
+  <string name="smartalbum_notify_me">Benachrichtigen</string>
+  <string name="smartalbum_notify_me_toast">Du wirst benachrichtigt, wenn diese Bilder fertig analysiert sind.</string>
+  <string name="smartalbum_search_with_camera">Mit Kamera suchen</string>
+  <string name="smartalbum_search_with_image">Mit Bild suchen</string>
+  <string name="smartalbum_grant_camera_access_title">Gib Kamera-Zugriff, um zu starten</string>
+  <string name="smartalbum_grant_access">Zugriff erlauben</string>
+  <string name="smartalbum_searching_prefix">Suche</string>
+  <string name="smartalbum_camera_search_prompt">Richte die Kamera auf ein Objekt, um ähnliche Fotos zu finden</string>
+  <string name="smartalbum_similar_photos_appear_here">Ähnliche Fotos erscheinen hier</string>
+  <string name="smartalbum_save_shot">Foto aufnehmen</string>
+  <string name="smartalbum_pause_camera">Pause</string>
+  <string name="smartalbum_resume_camera">Fortsetzen</string>
+  <string name="smartalbum_camera_search_title">Kamera-Suche</string>
+  <string name="smartalbum_camera_paused">Pausiert</string>
+  <string name="smartalbum_camera_searching">Suche…</string>
+  <string name="smartalbum_camera_search_empty">Richte die Kamera auf ein Objekt, um ähnliche Fotos zu finden</string>
+  <string name="smartalbum_indexing_warning_banner">Fotos werden noch analysiert, darum können einige in den Suchergebnissen fehlen.</string>
+  <string name="smartalbum_search_placeholder">Fotos suchen…</string>
+  <plurals name="smartalbum_indexing_progress_format">
+    <item quantity="one">Analysiere %1$d von %2$d Foto…</item>
+    <item quantity="other">Analysiere %1$d von %2$d Fotos…</item>
+  </plurals>
+  <string name="smartalbum_my_photos">Meine Fotos</string>
+  <string name="smartalbum_sample_photos">Beispielfotos</string>
+  <string name="smartalbum_sample_photos_title">Beispielfotos</string>
+  <string name="smartalbum_sample_photos_subtitle">Beispielfotos von AI Edge Gallery</string>
+  <string name="smartalbum_sample_photo_credit">Quelle: Getty Images</string>
+  <string name="smartalbum_add_photos_title">Fotos hinzufügen</string>
+  <string name="smartalbum_grant_photo_library_access_subtitle">Zugriff auf deine Fotobibliothek erlauben</string>
+  <string name="smartalbum_start_analyzing_all_photos_title">Alle Fotos analysieren?</string>
+  <plurals name="smartalbum_start_analyzing_all_photos_desc">
+    <item quantity="one">Du analysierst %1$d Element aus deiner Bibliothek.</item>
+    <item quantity="other">Du analysierst %1$d Elemente aus deiner Bibliothek.</item>
+  </plurals>
+  <string name="smartalbum_yes_add_all">Ja, alle hinzufügen</string>
+  <string name="smartalbum_select_photos">Medien auswählen</string>
+  <string name="smartalbum_allow_photo_library_access_title">Medien analysieren?</string>
+  <string name="smartalbum_dont_allow">Abbrechen</string>
+  <string name="smartalbum_bulk_select_photos_title">Medien in Menge auswählen</string>
+  <plurals name="smartalbum_bulk_select_photos_desc">
+    <item quantity="one">Wähle, wie viele Medien analysiert werden. Empfohlen: unter %1$d Element.</item>
+    <item quantity="other">Wähle, wie viele Medien analysiert werden. Empfohlen: unter %1$d Elemente.</item>
+  </plurals>
+  <plurals name="smartalbum_bulk_select_analyze_label">
+    <item quantity="one">Neuestes %1$d Element analysieren</item>
+    <item quantity="other">Neueste %1$d Elemente analysieren</item>
+  </plurals>
+  <string name="smartalbum_select_all_warning_title">Wirklich alle Medien auswählen?</string>
+  <string name="smartalbum_select_all_warning_desc">Du analysierst alle Medien auf dem Gerät. %1$s ist vielleicht nicht für dieses Gerät optimiert, das kann lange dauern.</string>
+  <string name="smartalbum_yes_analyze_selected_photos">Ja, ausgewählte Medien analysieren</string>
+  <string name="smartalbum_no_matching_photos">Keine passenden Medien gefunden</string>
+  <string name="smartalbum_empty_collection_title">Noch keine Fotos</string>
+  <string name="smartalbum_empty_collection_subtitle">Füge Fotos hinzu, um deine Sammlung zu durchsuchen</string>
+  <plurals name="smartalbum_results_format">
+    <item quantity="one">%1$d Ergebnis</item>
+    <item quantity="other">%1$d Ergebnisse</item>
+  </plurals>
+  <string name="smartalbum_indexing_complete_content">Foto-Analyse fertig. Alle Fotos sind jetzt durchsuchbar.</string>
+  <string name="smartalbum_select_all">Alle auswählen</string>
+  <string name="smartalbum_deselect_all">Auswahl aufheben</string>
+  <string name="smartalbum_remove">Löschen</string>
+  <plurals name="smartalbum_selected_count_format">
+    <item quantity="one">%1$d ausgewählt</item>
+    <item quantity="other">%1$d ausgewählt</item>
+  </plurals>
+  <plurals name="smartalbum_remove_confirm_title">
+    <item quantity="one">%1$d Datei endgültig vom Gerät löschen?</item>
+    <item quantity="other">%1$d Dateien endgültig vom Gerät löschen?</item>
+  </plurals>
+  <string name="smartalbum_remove_confirm_body">Die Dateien werden endgültig vom Gerät gelöscht und aus dem Such-Index entfernt.</string>
+  <string name="smartalbum_yes_remove">Ja, löschen</string>
+  <string name="smartalbum_manage">Verwalten</string>
+  <string name="smartalbum_add_more_photos">Mehr Fotos hinzufügen</string>
+  <plurals name="smartalbum_add_all_photos">
+    <item quantity="one">Alle %1$d Foto hinzufügen</item>
+    <item quantity="other">Alle %1$d Fotos hinzufügen</item>
+  </plurals>
+  <string name="smartalbum_select_photos_to_remove">Fotos zum Löschen auswählen</string>
+  <string name="smartalbum_remove_all_photos">Alle Fotos entfernen</string>
+  <string name="smartalbum_unknown_date">Unbekannt</string>
+  <string name="smartalbum_onboarding_welcome_title">Willkommen bei der Sofort-Mediensuche!</string>
+  <string name="smartalbum_onboarding_desc_1">Tippe eine Beschreibung oder wähle ein Foto, um visuell und inhaltlich verwandte Erinnerungen zu finden. **EmbeddingGemma 2** analysiert den Inhalt sofort und privat auf dem Gerät.</string>
+  <string name="smartalbum_onboarding_sample_query">Katze schläft auf Laptop-Tastatur</string>
+  <string name="smartalbum_onboarding_title_2">So funktionieren Treffer und Reihenfolge</string>
+  <string name="smartalbum_onboarding_desc_2">Prozentwerte zeigen die Kosinus-Ähnlichkeit — wie nah sich Konzepte im Vektorraum sind. Ergebnisse sind **sortiert**, die relevantesten Fotos stehen zuerst.</string>
+  <string name="smartalbum_onboarding_title_3">Bild-Token-Budget</string>
+  <string name="smartalbum_onboarding_desc_3">Standard (70 Token) für schnelle Analyse auf dem Gerät, oder Feineres Bilddetail (140 Token) für bessere Qualität bei Text, Dokumenten und feinen Details.</string>
+  <string name="smartalbum_onboarding_budget_card_title">Bild-Encoder-Budget</string>
+  <string name="smartalbum_onboarding_budget_70_tokens">70 Token</string>
+  <string name="smartalbum_onboarding_budget_140_tokens">140 Token</string>
+  <string name="smartalbum_onboarding_next">Weiter</string>
+  <string name="smartalbum_onboarding_previous">Zurück</string>
+  <string name="smartalbum_onboarding_get_started">Los geht\'s</string>
+
+  <!-- N3 Handy-Steuerung (n3.5) -->
+  <string name="phone_control_title">Handy-Steuerung</string>
+  <string name="phone_control_active">aktiv</string>
+  <string name="phone_control_inactive">inaktiv</string>
+  <string name="phone_control_desc">Das lokale Modell kann mit deiner Erlaubnis den Bildschirm lesen und tippen/wischen (Tools: get_screen_state, tap, swipe, type_text, press_key, open_app, wait). Vor sensiblen Aktionen (Senden, Kaufen, Löschen, Passwörter, Berechtigungen) muss es anhalten und dich fragen. Stopp jederzeit über den Stopp-Button bzw. die Benachrichtigung.</string>
+  <string name="phone_control_open_settings">Bedienungshilfe öffnen</string>
+  <string name="phone_control_hint">Einmal aktivieren: „AI Edge Gallery N3 Handy-Steuerung“ einschalten.</string>
+  <string name="phone_control_service_label">AI Edge Gallery N3 Handy-Steuerung</string>
+  <string name="phone_control_service_desc">Erlaubt dem lokalen Agent-Modell in AI Edge Gallery N3, auf deine Anweisung den sichtbaren Bildschirm zu lesen und Aktionen auszuführen (Tippen, Wischen, Text eingeben, Tasten, Apps öffnen). Passwortfelder werden nicht ausgelesen. Nur aktiv, wenn du den Dienst hier einschaltest; jederzeit hier wieder abschaltbar.</string>
+  <string name="appfunctions_display_description">AI Edge Gallery N3: lokale Bildsuche (Instant Media Search) und lokaler Agent auf dem Gerät.</string>
+  <string name="smartalbum_delete_photo_title">Foto löschen?</string>
+  <string name="smartalbum_delete_photo_message">Dieses Foto wird von deinem Gerät gelöscht.</string>
+  <string name="photo_search_widget_label">Fotosuche</string>
+  <string name="search_bar_widget_label">Suchleiste</string>
+  <string name="photo_search_widget_hint">Begriff suchen…</string>
+  <string name="photo_search_widget_no_photos">Keine Fotos sichtbar. Tippen, um die Bildsuche zu öffnen und Fotozugriff zu erlauben.</string>
+  <string name="photo_search_widget_photo_desc">Zufallsfoto öffnen</string>
+  <string name="photo_search_widget_refresh_desc">Neue Zufallsfotos</string>
+  <string name="photo_search_widget_desc">Öffnet die lokale Bildsuche von AI Edge Gallery N3.</string>
+</resources>

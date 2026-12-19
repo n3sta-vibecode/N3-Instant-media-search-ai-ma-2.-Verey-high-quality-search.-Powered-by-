@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_search_surface">#FF1E1F20</color>
+    <color name="widget_search_on_surface_variant">#FFC4C7C5</color>
+    <color name="widget_search_hint_color">#FF929593</color>
+</resources>

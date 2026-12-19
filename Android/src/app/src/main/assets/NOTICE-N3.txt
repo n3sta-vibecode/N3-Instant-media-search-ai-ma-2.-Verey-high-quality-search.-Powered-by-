@@ -1,0 +1,26 @@
+AI Edge Gallery N3 - Lizenzhinweise (n3.6)
+
+Diese App basiert auf Google AI Edge Gallery (Open Source, Apache License 2.0).
+Der vollständige Apache-2.0-Lizenztext liegt im Quell-Repository (LICENSE);
+die App enthält ausserdem die OSS-Lizenzansicht (play-services-oss-licenses)
+für die gebündelten Open-Source-Dependencies.
+
+Gebündelte native Bibliotheken in jniLibs/arm64-v8a:
+- libLiteRtDispatch_Qualcomm.so
+- libLiteRtCompilerPlugin_Qualcomm.so
+  Herkunft: Google Maven, com.google.ai.edge.litert:litert-npu-runtime-qualcomm
+  (LiteRT, Apache License 2.0; THIRD_PARTY_NOTICE der LiteRT-AARs beachten).
+
+Auf ausdrücklichen Wunsch des Nutzers wieder enthalten (ab n3.6):
+- Qualcomm QAIRT/QNN-Bibliotheken (libQnnHtp/System/Ir, HtpV73/V75/V79/
+  V81Stub, HtpV79Skel, QAIRT 2.52). Diese sind proprietäre Qualcomm-
+  Software; ihre Weitergabe unterliegt den Qualcomm-Lizenzbedingungen.
+
+Modelle werden nicht eingebettet; sie werden vom Nutzer selbst geladen
+(z. B. von Hugging Face) und unterliegen ihren jeweiligen Modell-Lizenzen.
+
+Änderungen gegenüber dem Original (N3): eigenes Paket
+com.google.aiedge.gallery.n3, MCP-Bearer-Token, Hintergrund-ForegroundService,
+deutsche Sofort-Mediensuche, NPU-Varianten-Anzeige, Handy-Steuerung
+(Bedienungshilfe, eigene Umsetzung), Bild-Editor mit Notizen und
+Karten-Koordinaten.

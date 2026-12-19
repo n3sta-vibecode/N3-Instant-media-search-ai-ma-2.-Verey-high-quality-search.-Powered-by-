@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared RemoteViews version of the Instant Media Search field. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_search_pill"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:background="@drawable/widget_search_pill_bg"
+    android:elevation="6dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
+
+    <ImageView
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="12dp"
+        android:contentDescription="@string/add"
+        android:src="@drawable/ic_widget_add"
+        android:tint="@color/widget_search_on_surface_variant" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:singleLine="true"
+        android:text="@string/smartalbum_search_placeholder_term"
+        android:fontFamily="sans"
+        android:letterSpacing="0.03125"
+        android:textColor="@color/widget_search_hint_color"
+        android:textSize="16sp" />
+
+    <ImageView
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="12dp"
+        android:contentDescription="@string/search_bar_widget_label"
+        android:src="@drawable/ic_widget_search"
+        android:tint="@color/widget_search_on_surface_variant" />
+</LinearLayout>

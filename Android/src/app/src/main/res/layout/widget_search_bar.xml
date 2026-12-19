@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search-only widget; its field shares the same layout as the photo widget. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_search_bar_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingStart="16dp"
+    android:paddingTop="2dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="2dp">
+
+    <include
+        layout="@layout/widget_search_field"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_gravity="center" />
+</FrameLayout>
